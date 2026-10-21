@@ -1,0 +1,6 @@
+#!/usr/bin/env zunit
+
+@test 'git arguments are highlighted without side effects' {
+    run zsh test/issue-78.zsh
+    assert "$state" same_as 0
+}
