@@ -49,11 +49,9 @@ typeset -g FAST_WORK_DIR=${FAST_WORK_DIR:-${XDG_CACHE_HOME:-~/.cache}/fast-synta
 # Expand any tilde in the (supposed) path.
 FAST_WORK_DIR=${~FAST_WORK_DIR}
 
-# Last (currently, possibly) loaded plugin isn't "fast-syntax-highlighting"?
-# And FPATH isn't containing plugin dir?
-if [[ ${zsh_loaded_plugins[-1]-} != */fast-syntax-highlighting && -z ${fpath[(r)${0:h}]-} ]]
-then
-    fpath+=( "${0:h}" )
+# https://zdharma-continuum.github.io/Zsh-100-Commits-Club/Zsh-Plugin-Standard.html#funcs-dir
+if [[ ${PMSPEC-} != *f* ]]; then
+    fpath+=( "${0:h}/functions" )
 fi
 
 if [[ ! -w $FAST_WORK_DIR ]]; then

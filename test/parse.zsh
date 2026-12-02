@@ -17,19 +17,19 @@ ZERO="${(%):-%N}"
 if [[ -e "${ZERO}/../fast-highlight" ]]; then
     source "${ZERO}/../fast-highlight"
     source "${ZERO}/../fast-string-highlight"
-    fpath+=( "${ZERO}/.." )
+    fpath+=( "${ZERO}/../functions" )
 elif [[ -e "../fast-highlight" ]]; then
     source "../fast-highlight"
     source "../fast-string-highlight"
-    fpath+=( "$PWD/.." )
+    fpath+=( "$PWD/../functions" )
 elif [[ -e "${ZERO}/fast-highlight" ]]; then
     source "${ZERO}/fast-highlight"
     source "${ZERO}/fast-string-highlight"
-    fpath+=( "${ZERO}" )
+    fpath+=( "${ZERO}/functions" )
 elif [[ -e "./fast-highlight" ]]; then
     source "./fast-highlight"
     source "./fast-string-highlight"
-    fpath+=( "./" )
+    fpath+=( "./functions" )
 else
     print -u2 "Could not find fast-highlight, aborting"
     exit 1

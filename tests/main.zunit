@@ -4,7 +4,7 @@
     setopt interactive_comments
     -fast-highlight-fill-option-variables
     # Chromas are autoloaded functions; the plugin file does this at startup.
-    fpath+=( "$PWD" )
+    fpath+=( "$PWD/functions" )
     autoload -Uz -- '→chroma/-ssh.ch'
 }
 
