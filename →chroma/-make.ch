@@ -26,6 +26,7 @@ local -a __lines_list reply2
     # global variables.
     FAST_HIGHLIGHT[chroma-make-counter]=0
     FAST_HIGHLIGHT[chroma-make-skip-two]=0
+    FAST_HIGHLIGHT[chroma-make-jobs]=0
     FAST_HIGHLIGHT[chroma-make-custom-dir]="./"
     FAST_HIGHLIGHT[chroma-make-custom-file]="Makefile"
     FAST_HIGHLIGHT[chroma-make-got-custom-dir-opt]=0
@@ -42,8 +43,12 @@ local -a __lines_list reply2
         return 1
     fi
 
+    if (( FAST_HIGHLIGHT[chroma-make-jobs] )); then
+        FAST_HIGHLIGHT[chroma-make-jobs]=0
+        [[ "$__wrd" = <-> ]] && return 1
+    fi
     if [[ "$__wrd" = -* || "$__wrd" = *=* ]]; then
-        [[ "$__wrd" = *=* ]] && {
+        [[ "$__wrd" = *=* && "$__wrd" != -* ]] && {
             __style=${FAST_THEME_NAME}variable
         } || {
             __style=${FAST_THEME_NAME}${${${__wrd:#--*}:+single-hyphen-option}:-double-hyphen-option}
@@ -51,9 +56,15 @@ local -a __lines_list reply2
 
         if [[ "$__wrd" = (-I|-o|-W) ]]; then
             FAST_HIGHLIGHT[chroma-make-skip-two]=1
-        elif [[ "$__wrd" = "-C" ]]; then
+        elif [[ "$__wrd" = (-j|--jobs) ]]; then
+            FAST_HIGHLIGHT[chroma-make-jobs]=1
+        elif [[ "$__wrd" = --directory=* ]]; then
+            FAST_HIGHLIGHT[chroma-make-custom-dir]=${(Q)${__wrd#*=}}
+        elif [[ "$__wrd" = (--file|--makefile)=* ]]; then
+            FAST_HIGHLIGHT[chroma-make-custom-file]=${(Q)${__wrd#*=}}
+        elif [[ "$__wrd" = (-C|--directory) ]]; then
             FAST_HIGHLIGHT[chroma-make-got-custom-dir-opt]=1
-        elif [[ "$__wrd" = "-f" ]]; then
+        elif [[ "$__wrd" = (-f|--file|--makefile) ]]; then
             FAST_HIGHLIGHT[chroma-make-got-custom-file-opt]=1
         fi
     else
@@ -61,10 +72,10 @@ local -a __lines_list reply2
             FAST_HIGHLIGHT[chroma-make-skip-two]=0
         elif (( FAST_HIGHLIGHT[chroma-make-got-custom-dir-opt] )); then
             FAST_HIGHLIGHT[chroma-make-got-custom-dir-opt]=0
-            FAST_HIGHLIGHT[chroma-make-custom-dir]="$__wrd"
+            FAST_HIGHLIGHT[chroma-make-custom-dir]="${(Q)__wrd}"
         elif (( FAST_HIGHLIGHT[chroma-make-got-custom-file-opt] )); then
             FAST_HIGHLIGHT[chroma-make-got-custom-file-opt]=0
-            FAST_HIGHLIGHT[chroma-make-custom-file]="$__wrd"
+            FAST_HIGHLIGHT[chroma-make-custom-file]="${(Q)__wrd}"
         else
             # Count non-option tokens.
             (( FAST_HIGHLIGHT[chroma-make-counter] += 1, __idx1 = FAST_HIGHLIGHT[chroma-make-counter] ))
@@ -72,11 +83,13 @@ local -a __lines_list reply2
                 __wrd="${__wrd//\`/x}"
                 __wrd="${(Q)__wrd}"
 
-                if [[ -f "${FAST_HIGHLIGHT[chroma-make-custom-dir]%/}/${FAST_HIGHLIGHT[chroma-make-custom-file]}" ]];  then
+                local makefile_path=${FAST_HIGHLIGHT[chroma-make-custom-file]}
+                [[ "$makefile_path" = /* ]] || makefile_path="${FAST_HIGHLIGHT[chroma-make-custom-dir]%/}/$makefile_path"
+                if [[ -f "$makefile_path" ]]; then
                     if [[ -n "${FAST_HIGHLIGHT[chroma-make-cache-global]}" ]]; then
-                         make -f "${FAST_HIGHLIGHT[chroma-make-custom-dir]%/}/${FAST_HIGHLIGHT[chroma-make-custom-file]}" -Rrpq | awk '/^[a-zA-Z0-9][^$#\t=]*:/' | .fast-make-targets
+                         make -f "$makefile_path" -Rrpq | awk '/^[a-zA-Z0-9][^$#\t=]*:/' | .fast-make-targets "$makefile_path"
                     else
-                        .fast-make-targets < "${FAST_HIGHLIGHT[chroma-make-custom-dir]%/}/${FAST_HIGHLIGHT[chroma-make-custom-file]}"
+                        .fast-make-targets "$makefile_path" < "$makefile_path"
                     fi
 
                     if [[ "${reply2[(r)$__wrd]}" ]]; then

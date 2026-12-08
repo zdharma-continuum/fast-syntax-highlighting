@@ -41,7 +41,7 @@ integer __idx1 __idx2
     if [[ "$__wrd" = -* && ${FAST_HIGHLIGHT[chroma-ruby-got-subcommand]} -eq 0 ]]; then
         __style=${FAST_THEME_NAME}${${${__wrd:#--*}:+single-hyphen-option}:-double-hyphen-option}
 
-        if [[ "$__wrd" = "-e" || ("$__wrd" = -*e* && "$__wrd" != --*) ]]; then
+        if [[ "$__wrd" = -[acdlMnpsvwW]#e ]]; then
             FAST_HIGHLIGHT[chrome-ruby-got-eswitch]=1
         fi
     else

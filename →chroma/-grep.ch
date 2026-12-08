@@ -16,12 +16,15 @@
 (( next_word = 2 | 8192 ))
 
 local __first_call="$1" __wrd="$2" __start_pos="$3" __end_pos="$4"
-local __style __chars
+local __style __chars __opts __flag
 integer __idx1 __idx2
 
 # First call, i.e. command starts, i.e. "grep" token etc.
 (( __first_call )) && {
     FAST_HIGHLIGHT[chroma-grep-counter]=0
+    FAST_HIGHLIGHT[chroma-grep-next]=""
+    FAST_HIGHLIGHT[chroma-grep-options]=1
+    [[ ${__wrd:t} = fgrep ]] && FAST_HIGHLIGHT[chroma-grep-fixed]=1 || FAST_HIGHLIGHT[chroma-grep-fixed]=0
     return 1
 } || {
     # Following call, i.e. not the first one.
@@ -34,17 +37,44 @@ integer __idx1 __idx2
     # "starts new command", if so pass-through – chroma ends
     [[ "$__arg_type" = 3 ]] && return 2
 
-    if [[ "$__wrd" = -* ]]; then
+    if [[ ${FAST_HIGHLIGHT[chroma-grep-next]} = value ]]; then
+        FAST_HIGHLIGHT[chroma-grep-next]=""
+        return 1
+    fi
+    if (( FAST_HIGHLIGHT[chroma-grep-options] )) && [[ "$__wrd" = -?* && -z ${FAST_HIGHLIGHT[chroma-grep-next]} ]]; then
+        case "$__wrd" in
+            (--) FAST_HIGHLIGHT[chroma-grep-options]=0 ;;
+            (--fixed-strings) FAST_HIGHLIGHT[chroma-grep-fixed]=1 ;;
+            (--regexp) FAST_HIGHLIGHT[chroma-grep-next]=pattern ;;
+            (--file) FAST_HIGHLIGHT[chroma-grep-counter]=1; FAST_HIGHLIGHT[chroma-grep-next]=value ;;
+            (--regexp=*|--file=*) FAST_HIGHLIGHT[chroma-grep-counter]=1 ;;
+            (--after-context|--before-context|--context|--max-count|--include|--exclude|--exclude-dir|--label)
+                FAST_HIGHLIGHT[chroma-grep-next]=value ;;
+            (--*) ;;
+            (*)
+                __opts=${__wrd#-}
+                while [[ -n $__opts ]]; do
+                    __flag=${__opts[1]}
+                    __opts=${__opts[2,-1]}
+                    case $__flag in
+                        (F) FAST_HIGHLIGHT[chroma-grep-fixed]=1 ;;
+                        (A|B|C|m|e|f)
+                            [[ $__flag = (e|f) ]] && FAST_HIGHLIGHT[chroma-grep-counter]=1
+                            if [[ -z $__opts ]]; then
+                                [[ $__flag = e ]] && FAST_HIGHLIGHT[chroma-grep-next]=pattern || FAST_HIGHLIGHT[chroma-grep-next]=value
+                            fi
+                            break ;;
+                    esac
+                done ;;
+        esac
         # Detected option, add style for it.
         [[ "$__wrd" = --* ]] && __style=${FAST_THEME_NAME}double-hyphen-option || \
                                 __style=${FAST_THEME_NAME}single-hyphen-option
     else
-        # Count non-option tokens.
-        (( FAST_HIGHLIGHT[chroma-grep-counter] += 1, __idx1 = FAST_HIGHLIGHT[chroma-grep-counter] ))
-
-        # First non-option token is the pattern (regex), we will
-        # highlight it.
-        if (( FAST_HIGHLIGHT[chroma-grep-counter] == 1 )); then
+        if [[ ${FAST_HIGHLIGHT[chroma-grep-next]} = pattern ]] || (( ! FAST_HIGHLIGHT[chroma-grep-counter] )); then
+            FAST_HIGHLIGHT[chroma-grep-counter]=1
+            FAST_HIGHLIGHT[chroma-grep-next]=""
+            (( FAST_HIGHLIGHT[chroma-grep-fixed] )) && return 1
             [[ "$__wrd" = \"* ]] && __style=${FAST_THEME_NAME}double-quoted-argument
             [[ "$__wrd" = \'* ]] && __style=${FAST_THEME_NAME}single-quoted-argument
             [[ "$__wrd" = \$\'* ]] && __style=${FAST_THEME_NAME}dollar-quoted-argument
@@ -65,7 +95,7 @@ integer __idx1 __idx2
                 fi
                 __wrd="${match[5]}"
             done
-        elif (( FAST_HIGHLIGHT[chroma-grep-counter] == 2 )); then
+        else
             # Handle paths, etc. normally - just pass-through to the big
             # highlighter (the main FSH highlighter, used before chromas).
             return 1
