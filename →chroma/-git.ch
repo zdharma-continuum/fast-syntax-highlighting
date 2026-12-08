@@ -73,7 +73,7 @@ fsh__git__chroma__def=(
                        <<>> NO-OP // ::→chroma/main-chroma-std-aopt-action
                        <<>> NO-OP // ::→chroma/main-chroma-std-aopt-ARG-action
            || (--help|--all|-a|--append|--unshallow|--update-shallow|--dry-run|-f|--force|
-               -k|--keep|--multiple|-p|--prune|-n|--no-tags|-t|--tags|--no-recurse-submodules|
+               -k|--keep|--multiple|-p|--prune|-P|--prune-tags|-n|--no-tags|-t|--tags|--no-recurse-submodules|
                -u|--update-head-ok|-q|--quiet|-v|--verbose|--progress|
                -4|--ipv4|-6|--ipv6)
                    <<>> __style=\${FAST_THEME_NAME}single-hyphen-option // NO-OP"
@@ -110,7 +110,7 @@ fsh__git__chroma__def=(
                    <<>> NO-OP // ::→chroma/main-chroma-std-aopt-action
                    <<>> NO-OP // ::→chroma/main-chroma-std-aopt-ARG-action
            || (--help|--all|--mirror|--tags|--follow-tags|--atomic|-n|--dry-run|
-               --porcelain|--delete|--tags|--follow-tags|--signed|--no-signed|
+               --porcelain|-d|--delete|--tags|--follow-tags|--signed|--no-signed|
                --atomic|--no-atomic|-o|--push-option|--force-with-lease|
                --no-force-with-lease|-f|--force|-u|--set-upstream|--thin|
                --no-thin|-q|--quiet|-v|--verbose|--progress|--no-recurse-submodules|
@@ -140,7 +140,7 @@ fsh__git__chroma__def=(
                --log|--no-log|--signoff|--no-signoff|--stat|-n|--no-stat|--squash|
                --no-squash|--verify-signatures|--no-verify-signatures|--summary|
                --no-summary|--allow-unrelated-histories|-r|--rebase|--no-rebase|
-               --autostash|--no-autostash|--all|-a|--append|--unshallow|
+               --autostash|--no-autostash|--all|-a|--append|--unshallow|-p|--prune|
                --update-shallow|-f|--force|-k|--keep|--no-tags|-u|--update-head-ok|
                --progress|-4|--ipv4|-6|--ipv6|--recurse-submodules)
                    <<>> __style=\${FAST_THEME_NAME}single-hyphen-option // NO-OP"
@@ -216,7 +216,7 @@ fsh__git__chroma__def=(
         "
 
     RESET_0_opt "
-        (-q|-p|--patch)
+        (-q|--quiet|-p|--patch)
                     <<>> NO-OP // ::→chroma/main-chroma-std-aopt-action"
 
     RESET_1_arg "NO-OP // ::→chroma/-git-verify-commit"
@@ -268,7 +268,7 @@ fsh__git__chroma__def=(
              || --no-index:add
                         <<>> FILE_1_arg // FILE_2_arg // NO_MATCH_#_arg"
     DIFF_0_opt "
-                (-U|--unified=|--anchored=|--diff-algorithm=|--stat=|--dirstat|
+                (-U|--unified=|--anchored=|--diff-algorithm=|--stat=|--stat-width=|--dirstat=|
                  --submodule=|--color=|--color-moved=|--color-moved-ws=|--word-diff=|
                  --word-diff-regex=|--color-words=|--ws-error-highlight=|--abbrev=|
                  -B|--break-rewrites=|-M|--find-renames=|-C|--find-copies=|-l|
@@ -280,7 +280,7 @@ fsh__git__chroma__def=(
              || (-p|--patch|-u|-s|--no-patch|--raw|--patch-with-raw|--indent-heuristic|
                  --no-indent-heuristic|--minimal|--patience|--histogram|--stat|
                  --compact-summary|--numstat|--shortstat|--dirstat|--summary|
-                 --patch-with-stat|-z|--name-only|--name-status|--submodule|--no-color|
+                 --patch-with-stat|-z|--name-only|--name-status|--submodule|--color|--no-color|
                  --color-moved|--word-diff|--color-words|--no-renames|--check|
                  --full-index|--binary|--abbrev|--break-rewrites|--find-renames|
                  --find-copies|--find-copies-harder|-D|--pickaxe-all|--pickaxe-regex|
@@ -289,7 +289,7 @@ fsh__git__chroma__def=(
                  --ignore-blank-lines|-W|--function-context|--exit-code|--quiet|
                  --ext-diff|--no-ext-diff|--textconv|--no-textconv|--ignore-submodules|
                  --no-prefix|--ita-invisible-in-index|-1|--base|-2|--ours|-3|--theirs|
-                 -0|--cached)
+                 -0|--cached|--staged|--merge-base)
                         <<>> NO-OP // ::→chroma/main-chroma-std-aopt-action"
 
     # A generic action
@@ -318,7 +318,7 @@ fsh__git__chroma__def=(
                  -p|--patch|-e|--edit|--all|--no-all|-A|--all|--no-all|
                  --ignore-removal|--no-ignore-removal|-u|--update|-N|
                  --intent-to-add|--refresh|--ignore-errors|--ignore-missing|
-                 --renormalize|--no-warn-embedded-repo)
+                 --renormalize|--no-warn-embedded-repo|--sparse)
                         <<>> NO-OP // ::→chroma/main-chroma-std-aopt-action"
 
     FILE_OR_DIR_#_arg "NO-OP // ::→chroma/-git-verify-file-or-dir"
@@ -471,7 +471,7 @@ fsh__git__chroma__def=(
     ## LOG
     ##
 
-    subcmd:log "LOG_0_opt // LOG_1_arg // FILE_#_arg // NO_MATCH_#_opt"
+    subcmd:log "LOG_0_opt // LOG_1_arg // FILE_#_arg // LOG_COUNT_OR_UNKNOWN_#_opt"
 
     LOG_0_opt "
                 (--decorate=|--decorate-refs=|--decorate-refs-exclude=|-L|-n|--max-count=|
@@ -514,6 +514,7 @@ fsh__git__chroma__def=(
                  --ita-invisible-in-index)
                             <<>> NO-OP // ::→chroma/main-chroma-std-aopt-action"
 
+    "LOG_COUNT_OR_UNKNOWN_#_opt" "* <<>> NO-OP // ::→chroma/-git-log-count-or-unknown"
     LOG_1_arg "NO-OP // ::→chroma/-git-verify-rev-range-or-file"
 
     ##
@@ -594,6 +595,15 @@ fsh__git__chroma__def=(
 
     ## }}}
 )
+
+# git log accepts -<number> as shorthand for --max-count=<number>.
+→chroma/-git-log-count-or-unknown() {
+    if [[ "$4" = -<-> ]]; then
+        __style=${FAST_THEME_NAME}single-hyphen-option
+    else
+        __style=${FAST_THEME_NAME}incorrect-subtle
+    fi
+}
 
 # Called after entering just "git" on the command line
 →chroma/-git-first-call() {
