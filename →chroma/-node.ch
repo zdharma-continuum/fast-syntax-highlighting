@@ -7,13 +7,18 @@ local __style
 
 if (( __first_call )); then
     FAST_HIGHLIGHT[chroma-node-file]=1
+    FAST_HIGHLIGHT[chroma-node-option-value]=0
 elif (( in_redirection > 0 || this_word & 128 )) || [[ $__wrd == "<<<" ]]; then
     return 1
-elif [[ "$__wrd" = -- ]]; then
+elif (( FAST_HIGHLIGHT[chroma-node-option-value] )); then
+    FAST_HIGHLIGHT[chroma-node-option-value]=0
+elif (( FAST_HIGHLIGHT[chroma-node-file] == 1 )) && [[ "$__wrd" = -- ]]; then
     FAST_HIGHLIGHT[chroma-node-file]=2
 elif (( FAST_HIGHLIGHT[chroma-node-file] != 2 )) && [[ "$__wrd" = -* ]]; then
-    if [[ "$__wrd" = -*e* || "$__wrd" = --eval ]]; then
+    if [[ "$__wrd" = (-e|-p|-pe|-ep|--eval|--print|--eval=*|--print=*) ]]; then
         FAST_HIGHLIGHT[chroma-node-file]=0
+    elif [[ "$__wrd" = (-r|--require|--import|--loader|--experimental-loader) ]]; then
+        FAST_HIGHLIGHT[chroma-node-option-value]=1
     fi
 elif (( FAST_HIGHLIGHT[chroma-node-file] )); then
     if [[ "$__wrd" = debug || "$__wrd" = inspect ]]; then

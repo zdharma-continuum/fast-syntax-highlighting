@@ -41,9 +41,9 @@ integer __idx1 __idx2
     if [[ "$__wrd" = -* && ${FAST_HIGHLIGHT[chroma-perl-got-subcommand]} -eq 0 ]]; then
         __style=${FAST_THEME_NAME}${${${__wrd:#--*}:+single-hyphen-option}:-double-hyphen-option}
 
-        if [[ "$__wrd" = "-e" || ("$__wrd" = -*e* && "$__wrd" != --*) ]]; then
+        if [[ "$__wrd" = -[0-9acdlnpstTuUvwWX]#e ]]; then
             FAST_HIGHLIGHT[chrome-perl-got-eswitch]=1
-        elif [[ "$__wrd" = "-E" || ("$__wrd" = -*E* && "$__wrd" != --*) ]]; then
+        elif [[ "$__wrd" = -[0-9acdlnpstTuUvwWX]#E ]]; then
             FAST_HIGHLIGHT[chrome-perl-got-eswitch]=2
         fi
     else

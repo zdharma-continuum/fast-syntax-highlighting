@@ -22,6 +22,7 @@ integer __idx1 __idx2
 # First call, i.e. command starts, i.e. "grep" token etc.
 (( __first_call )) && {
     FAST_HIGHLIGHT[chroma-awk-counter]=0
+    FAST_HIGHLIGHT[chroma-awk-skip-value]=0
     FAST_HIGHLIGHT[chroma-awk-f-seen]=0
     return 1
 } || {
@@ -35,7 +36,12 @@ integer __idx1 __idx2
     # "starts new command", if so pass-through – chroma ends
     [[ "$__arg_type" = 3 ]] && return 2
 
+    if (( FAST_HIGHLIGHT[chroma-awk-skip-value] )); then
+        FAST_HIGHLIGHT[chroma-awk-skip-value]=0
+        return 1
+    fi
     if [[ "$__wrd" = -* ]]; then
+        [[ "$__wrd" = (-v|-F) ]] && FAST_HIGHLIGHT[chroma-awk-skip-value]=1
         # Detected option, add style for it.
         [[ "$__wrd" = --* ]] && __style=${FAST_THEME_NAME}double-hyphen-option || \
                                 __style=${FAST_THEME_NAME}single-hyphen-option
@@ -47,7 +53,7 @@ integer __idx1 __idx2
         # First non-option token is the pattern (regex), we will
         # highlight it.
         if (( FAST_HIGHLIGHT[chroma-awk-counter] == 1 && FAST_HIGHLIGHT[chroma-awk-f-seen] == 0 )); then
-            if print -r -- "${(Q)__wrd}" | gawk --source 'BEGIN { exit } END { exit 0 }' -f - >/dev/null 2>&1; then
+            if (( ! $+commands[gawk] )) || print -r -- "${(Q)__wrd}" | gawk --source 'BEGIN { exit } END { exit 0 }' -f - >/dev/null 2>&1; then
                 __style2="${FAST_THEME_NAME}subtle-bg"
             else
                 __style2="${FAST_THEME_NAME}incorrect-subtle"
