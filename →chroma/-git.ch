@@ -289,7 +289,7 @@ fsh__git__chroma__def=(
                  --ignore-blank-lines|-W|--function-context|--exit-code|--quiet|
                  --ext-diff|--no-ext-diff|--textconv|--no-textconv|--ignore-submodules|
                  --no-prefix|--ita-invisible-in-index|-1|--base|-2|--ours|-3|--theirs|
-                 -0|--cached)
+                 -0|--cached|--staged)
                         <<>> NO-OP // ::→chroma/main-chroma-std-aopt-action"
 
     # A generic action
